@@ -195,13 +195,8 @@ function AstralKeys_PushKeyList()
 			msg = nextMsg
 			table.remove(messageStack, 1)
 		else
-			if msg ~= '' then
-				AstralComs:NewMessage('AstralKeys', strformat('%s %s', SYNC_VERSION, msg), 'GUILD')
-				msg = ''
-			else
-				-- Single entry exceeds the byte budget; drop it to avoid an infinite loop
-				table.remove(messageStack, 1)
-			end
+			AstralComs:NewMessage('AstralKeys', strformat('%s %s', SYNC_VERSION, msg), 'GUILD')
+			msg = ''
 		end
 	end
 	-- Flush the final (or only) batch remaining in msg after the queue is drained
