@@ -283,13 +283,16 @@ AstralEvents:Register('ITEM_CHANGED', function()
 	end)
 end, 'keystoneMaybeChanged')
 -- ITEM_CHANGED only fires when an existing keystone item transforms in place.
--- Listen for BAG_UPDATE_DELAYED and compare against the cached keystone so newly
--- acquired keystones (such as looting the Great Vault or claiming one from an NPC)
--- are detected without requiring a relog.
+-- Listen for BAG_UPDATE_DELAYED while no keystone is cached so newly acquired
+-- keystones (such as looting the Great Vault) are detected without a relog.
 AstralEvents:Register('BAG_UPDATE_DELAYED', function()
 	if UnitLevel('player') < addon.EXPANSION_LEVEL then return end
-	local id, l = addon.GetCurrentKeystone()
-	if id and (id ~= addon.keystone.id or l ~= addon.keystone.level) then
+	if addon.keystone.id then
+		AstralEvents:Unregister('BAG_UPDATE_DELAYED', 'keystoneBagUpdate')
+		return
+	end
+	if addon.GetCurrentKeystone() then
+		AstralEvents:Unregister('BAG_UPDATE_DELAYED', 'keystoneBagUpdate')
 		C_Timer.After(3, function()
 			C_MythicPlus.RequestRewards()
 			addon.CheckKeystone()
