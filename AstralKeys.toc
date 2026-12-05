@@ -1,8 +1,8 @@
-## Interface: 120100, 120105
+## Interface: 120100, 120105, 120107
 ## Title: Astral |cffff8000Keys|r
 ## Notes: Keystone Manager for Guilds and Friends
 ## Author: Astral
-## Version: 4.63
+## Version: 4.64
 ## SavedVariables: AstralKeys, AstralCharacters, AstralKeysSettings, AstralMinimap, AstralAffixes, AstralLists, AstralUnits
 ## Category-enUS: |cffFF0000Astral|r Addons
 ## X-Wago-ID: baNDZoKo
