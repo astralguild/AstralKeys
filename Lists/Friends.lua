@@ -276,13 +276,32 @@ end
 AstralComs:RegisterPrefix('BNET', 'friendWeekly', UpdateWeekly)
 AstralComs:RegisterPrefix('WHISPER', 'friendWeekly', UpdateWeekly)
 
+local BNET_MAX_LENGTH = 2000
+local WHISPER_MAX_LENGTH = 235 -- Keep the message length less than 255 or player will disconnect
+
 local messageStack = {}
-local messageQueue = {}
+
+local function BuildMessageQueue(entries, maxLength)
+	local queue = {}
+	local msg = ''
+	for i = 1, #entries do
+		local nextMessage = strformat('%s%s', msg, entries[i])
+		if nextMessage:len() < maxLength then
+			msg = nextMessage
+		else
+			queue[#queue + 1] = msg
+			msg = entries[i]
+		end
+	end
+	if msg ~= '' then
+		queue[#queue + 1] = msg
+	end
+	return queue
+end
 
 local function PushKeysToFriends(target)
 	if not AstralKeysSettings.friendOptions.friend_sync.isEnabled then return end
 	wipe(messageStack)
-	wipe(messageQueue)
 
 	for i = 1, #AstralCharacters do
 		local id = addon.UnitID(AstralCharacters[i].unit)
@@ -292,20 +311,19 @@ local function PushKeysToFriends(target)
 		end
 	end
 
-	local index = 1
-	messageQueue[index] = ''
-	while(messageStack[1]) do
-		local nextMessage = strformat('%s%s', messageQueue[index], messageStack[1])
-		if nextMessage:len() < 2000 then
-			messageQueue[index] = nextMessage
-			table.remove(messageStack, 1)
-		else
-			index = index + 1
-			messageQueue[index] = ''
+	if target then
+		local maxLength = tonumber(target) and BNET_MAX_LENGTH or WHISPER_MAX_LENGTH
+		addon.PushKeyDataToFriends(BuildMessageQueue(messageStack, maxLength), target)
+	else
+		local bnetQueue = BuildMessageQueue(messageStack, BNET_MAX_LENGTH)
+		for gaID in pairs(BNFriendList) do
+			addon.PushKeyDataToFriends(bnetQueue, gaID)
+		end
+		local whisperQueue = BuildMessageQueue(messageStack, WHISPER_MAX_LENGTH)
+		for player in pairs(NonBNFriend_List) do
+			addon.PushKeyDataToFriends(whisperQueue, player)
 		end
 	end
-
-	addon.PushKeyDataToFriends(messageQueue, target)
 end
 
 -- Sends data to BNeT friends and Non-BNet friends
